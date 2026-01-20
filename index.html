@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Orlin</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  height: 100vh;
+  background: linear-gradient(to bottom, #ffe0ee, #ffffff);
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* TEXT */
+.container {
+  position: absolute;
+  width: 100%;
+  top: 30%;
+  text-align: center;
+  z-index: 10;
+  padding: 20px;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #ff2f7d;
+  text-shadow: 0 0 20px rgba(255, 47, 125, 0.6);
+}
+
+p {
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: #555;
+  margin-top: 15px;
+  line-height: 1.6;
+}
+
+/* BUTTON */
+button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 25px;
+  background: #ff4d88;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(255, 77, 136, 0.4);
+}
+
+/* SAKURA REAL */
+.sakura {
+  position: absolute;
+  top: -40px;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 30% 30%, #fff, #ff8fb8);
+  border-radius: 60% 40% 60% 40%;
+  animation: fall linear infinite;
+}
+
+.sakura::before,
+.sakura::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 30% 30%, #fff, #ff8fb8);
+  border-radius: 60% 40% 60% 40%;
+}
+
+.sakura::before { transform: rotate(60deg); }
+.sakura::after { transform: rotate(-60deg); }
+
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0) scale(0.5); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(100vh) translateX(80px) rotate(360deg) scale(1.1); opacity: 0; }
+}
+
+/* CLICK BLOOM */
+.bloom {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle, #fff, #ff4d88);
+  border-radius: 50%;
+  animation: bloom 1s ease-out forwards;
+}
+
+@keyframes bloom {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+/* FIREWORK */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* YOUTUBE */
+iframe {
+  margin-top: 20px;
+  border-radius: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <h1>🎉 Happy Birthday 🎉<br>Orlin Dwina Citagami Araminta</h1>
+  <p>
+    happy birthday yaa, semoga di umur kamu ini dapat mewujudkan wishlist yang kamu pengen,
+    sehat selalu dan semangat terus, semoga apa yang kamu cita-citakan dapat tercapai
+    dan selalu bisa menjadi kebanggaan orang tua. selalu semangat dan jangan putus asa,
+    aku selalu support kamu dari jauh. sekali lagi happy birthdayy yaa n have nice dayy ❤️
+  </p>
+
+  <!-- MUSIC -->
+  <iframe width="280" height="158"
+    src="https://www.youtube.com/embed/tGv7CUutzqU"
+    allow="autoplay; encrypted-media"
+    allowfullscreen>
+  </iframe>
+</div>
+
+<script>
+/* SAKURA */
+function createSakura() {
+  const s = document.createElement("div");
+  s.className = "sakura";
+  s.style.left = Math.random() * innerWidth + "px";
+  s.style.animationDuration = (7 + Math.random() * 6) + "s";
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 13000);
+}
+setInterval(createSakura, 220);
+
+/* CLICK BLOOM */
+document.addEventListener("click", e => {
+  const b = document.createElement("div");
+  b.className = "bloom";
+  b.style.left = e.clientX - 10 + "px";
+  b.style.top = e.clientY - 10 + "px";
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 1000);
+});
+
+/* FIREWORK LOVE */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+let particles = [];
+
+function heartFirework(x, y) {
+  for (let t = 0; t < Math.PI * 2; t += 0.15) {
+    const px = 16 * Math.pow(Math.sin(t), 3);
+    const py = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+    particles.push({ x, y, vx: px*0.15, vy: py*0.15, life: 80 });
+  }
+}
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+    ctx.fillStyle=`rgba(255,80,130,${p.life/80})`;
+    ctx.beginPath(); ctx.arc(p.x,p.y,2,0,Math.PI*2); ctx.fill();
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+setInterval(()=>{
+  heartFirework(Math.random()*innerWidth, Math.random()*innerHeight/2+50);
+},1500);
+
+animate();
+window.onresize=()=>{canvas.width=innerWidth; canvas.height=innerHeight;}
+</script>
+
+</body>
+</html>
